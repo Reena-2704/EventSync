@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+{% block title %}{{ mode|title }} | EventSync{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-side">
+        <p class="eyebrow">EVENTSYNC ACCESS</p>
+        <h1>{{ 'Join your next workshop.' if mode == 'register' else 'Welcome back.' }}</h1>
+        <p>One place for workshop registration and reliable live attendance.</p>
+    </div>
+
+    <form class="panel auth-form" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h2>{{ mode|title }}</h2>
+
+        {% if mode == 'register' %}
+        <label>Full name
+            <input name="name" required maxlength="100" autocomplete="name">
+        </label>
+        {% endif %}
+
+        <label>Email address
+            <input type="email" name="email" required autocomplete="email">
+        </label>
+
+        <label>Password
+            <input type="password" name="password" required minlength="8" autocomplete="current-password">
+        </label>
+
+        <button class="button full">
+            {{ 'Create account' if mode == 'register' else 'Sign in' }}
+        </button>
+
+        <p class="muted">
+            {% if mode == 'register' %}
+            Already registered? <a href="{{ url_for('login') }}">Sign in</a>
+            {% else %}
+            New to EventSync? <a href="{{ url_for('register') }}">Create account</a>
+            {% endif %}
+        </p>
+    </form>
+</div>
+{% endblock %}

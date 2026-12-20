@@ -1,0 +1,63 @@
+
+{% extends "base.html" %}
+{% block title %}Checker Dashboard | EventSync{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="eyebrow">WORKSPACE / VOLUNTEER CHECKER</p>
+        <h1>Workshop check-in</h1>
+        <p class="muted">Enter the participant's code to validate and record attendance.</p>
+    </div>
+</div>
+
+<div class="checkin-layout">
+    <form class="panel checkin-form" method="post" action="{{ url_for('checkin') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <p class="eyebrow">VERIFY PARTICIPANT</p>
+        <h2>Check in a guest</h2>
+
+        <label>
+            Participant code
+            <input name="code" placeholder="e.g. EVT-DEMO-2027" required autocomplete="off">
+        </label>
+
+        <button class="button full">Verify & check in</button>
+
+        <p class="muted">A code can only be accepted once. Duplicate scans are rejected.</p>
+    </form>
+
+    <div class="panel">
+        <h2>Active sessions</h2>
+
+        {% for session in sessions %}
+        <div class="session-line">
+            <div>
+                <strong>{{ session.title }}</strong>
+                <small>{{ session.event.title }} · {{ session.start_time }}–{{ session.end_time }}</small>
+            </div>
+            <div class="live-count" data-live="{{ session.id }}">Loading…</div>
+        </div>
+        {% else %}
+        <p class="muted">No active sessions.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-live]').forEach(el => {
+    const id = el.dataset.live;
+
+    const update = () => fetch('/api/live/' + id)
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(d => el.textContent = d.checked_in + ' / ' + d.registered + ' checked in')
+        .catch(() => el.textContent = 'Live data unavailable');
+
+    update();
+    setInterval(update, 5000);
+});
+</script>
+{% endblock %}
